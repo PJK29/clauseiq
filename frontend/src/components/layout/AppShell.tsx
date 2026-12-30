@@ -7,7 +7,6 @@ const navigation = [
   { to: '/agents', label: 'Agent Intelligence', icon: GitCompareArrows },
   { to: '/playbook', label: 'Playbook', icon: BookOpen },
   { to: '/history', label: 'Review History', icon: History },
-  { to: '/diagnostics', label: 'Developer Diagnostics', icon: Activity },
 ]
 
 const titles: Record<string, string> = {
@@ -46,6 +45,7 @@ export default function AppShell() {
 
         <div className="sidebar-bottom">
           <div className="local-status"><span className="status-dot" /> Local prototype</div>
+          <NavLink className="diagnostics-link" to="/diagnostics"><Activity size={15} /> Developer diagnostics</NavLink>
           <div className="sidebar-footnote">Understand every clause.<br />Detect every deviation.</div>
         </div>
       </aside>
@@ -59,7 +59,7 @@ export default function AppShell() {
           </div>
         </header>
         <main className="page-content"><Outlet /></main>
-        <footer className="app-footer"><span><ShieldCheck size={14} /> Human review required for every recommendation</span><span>ClauseIQ · Track B Redlining</span></footer>
+        <footer className="app-footer"><span><ShieldCheck size={16} /> Human review required for every recommendation</span><NavLink className="footer-link" to="/diagnostics">Developer diagnostics</NavLink></footer>
       </div>
     </div>
   )

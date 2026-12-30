@@ -15,9 +15,17 @@ def analyze_with_groq(
     *,
     model=None,
 ) -> AnalystOutput:
+    groq_model = model or get_groq_chat_model()
+    model_name = getattr(groq_model, "model_name", "")
+    structured_method = "json_mode" if model_name in {
+        "openai/gpt-oss-20b",
+        "openai/gpt-oss-120b",
+    } else "function_calling"
     return analyze_playbook(
         clauses,
         rule_matches,
         playbook,
-        model=model or get_groq_chat_model(),
+        model=groq_model,
+        structured_method=structured_method,
+        strict=None,
     )

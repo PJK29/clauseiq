@@ -57,6 +57,19 @@ def _numbered_title(text: str) -> Optional[str]:
     return match.group(1).strip() if match else None
 
 
+def _contract_content_blocks(blocks: list[tuple[str, Optional[str]]]) -> list[tuple[str, Optional[str]]]:
+    """When the supplied reference pack is used, isolate its actual agreement."""
+    start = next((index for index, (text, _) in enumerate(blocks) if text.strip().casefold() == "vendor services agreement"), None)
+    if start is None:
+        return blocks
+    end = next(
+        (index for index in range(start + 1, len(blocks))
+         if blocks[index][0].strip().casefold().startswith("4. what your agent should catch")),
+        len(blocks),
+    )
+    return blocks[start:end]
+
+
 def _assemble(filename: str, blocks: Iterable[tuple[str, Optional[str], Optional[int]]]) -> ParsedDocument:
     full_parts: list[str] = []
     sections: list[ParsedSection] = []
@@ -94,7 +107,9 @@ def parse_contract(path: str | Path) -> ParsedDocument:
     if suffix == ".docx":
         try:
             document = Document(file_path)
-            blocks = ((text, heading, None) for text, heading in _docx_blocks(document))
+            source_blocks = list(_docx_blocks(document))
+            selected_blocks = _contract_content_blocks(source_blocks)
+            blocks = ((text, heading, None) for text, heading in selected_blocks)
             return _assemble(file_path.name, blocks)
         except Exception as exc:
             raise DocumentParseError(f"Could not read DOCX contract '{file_path.name}': {exc}") from exc

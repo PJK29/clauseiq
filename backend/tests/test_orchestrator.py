@@ -51,3 +51,51 @@ def test_orchestrator_builds_consensus_from_two_mocked_providers(tmp_path, monke
         "clause_extractor", "gemini_analyst", "groq_analyst", "huggingface_semantic_matcher"
     }
 
+
+def test_all_seven_planted_deviations_keep_evidence_and_redlines(tmp_path, monkeypatch):
+    examples = [
+        ("liability_cap", "Limitation of Liability", "high", "THREE (3) MONTHS PRECEDING THE CLAIM", "Fees paid over the preceding twelve months."),
+        ("termination_for_convenience", "Term and Termination", "medium", "7 days' written notice", "at least 30 days' written notice"),
+        ("auto_renewal", "Term and Termination", "medium", "10 days prior to the end", "at least 30 days prior to the end, with penalty-free cancellation"),
+        ("data_ownership", "Data Ownership", "critical", "owned by Vendor", "owned by Zycus or its customer; vendor use requires written authorization"),
+        ("indemnification", "Indemnification", "high", "Customer shall indemnify", "Each party shall provide mutual indemnification obligations."),
+        ("payment_terms", "Fees and Payment", "medium", "within 15 days of receipt", "within 30 days of receipt"),
+        ("governing_law", "Governing Law", "medium", "jurisdiction in which Vendor's headquarters is located", "a mutually agreed neutral jurisdiction or a Zycus-favourable jurisdiction"),
+    ]
+
+    def all_findings(clauses, matches, playbook, *, model=None):
+        findings = []
+        for rule_id, title, severity, original, replacement in examples:
+            index = next(i for i, clause in enumerate(clauses) if title in clause.text)
+            findings.append(FindingProposal(
+                clause_index=index,
+                rule_id=rule_id,
+                title=f"{rule_id.replace('_', ' ').title()} deviation",
+                severity=severity,
+                deviation=f"The contract departs from the {rule_id} playbook rule.",
+                rationale=f"The evidence conflicts with the structured {rule_id} requirement.",
+                redline_original_text=original,
+                proposed_text=replacement,
+                confidence=90,
+            ))
+        return AnalystOutput(summary="All seven planted deviations found.", findings=findings)
+
+    def available_provider(label, analyzer, clauses, rule_matches, playbook, model):
+        return True, f"mock-{label.lower()}", "", all_findings(clauses, rule_matches, playbook)
+
+    monkeypatch.setattr(orchestrator, "_run_provider", available_provider)
+    store = LocalStore(result_dir=tmp_path / "results", contract_dir=tmp_path / "contracts")
+    result = orchestrator.run_analysis(
+        uuid4(), SAMPLE, store=store,
+        semantic_analyzer=lambda clauses, playbook, *, encoder=None: [],
+    )
+
+    assert {finding.rule_id for finding in result.findings} == {item[0] for item in examples}
+    for finding in result.findings:
+        assert finding.evidence and finding.evidence[0].text
+        assert finding.deviation
+        assert finding.severity
+        assert finding.redline is not None
+        assert finding.redline.explanation
+        assert finding.redline.original_text.casefold() in finding.evidence[0].text.casefold()
+

@@ -1,4 +1,6 @@
 # ClauseIQ
+https://clauseiq-five.vercel.app/
+
 
 AI contract review prototype built around a Zycus playbook, clause evidence, proposed redlines, confidence scoring, and human review.
 

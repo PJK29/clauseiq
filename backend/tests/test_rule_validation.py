@@ -19,5 +19,6 @@ def test_planted_sample_deviations_are_deterministically_flagged():
         "governing_law": next(item.text for item in clauses if "Governing Law" in item.text),
     }
     for rule_id, clause_text in text_by_rule.items():
-        assert validate_rule_clause(rule_id, clause_text).status == "violation"
+        result = validate_rule_clause(rule_id, clause_text)
+        assert result.status == "violation", f"{rule_id}: {result.reason}"
 

@@ -21,14 +21,14 @@ class RuleValidationResult:
 
 
 def _duration(text: str, unit: str) -> int | None:
-    for word, number in NUMBER_WORDS.items():
-        if re.search(rf"\b{word}\s*\(\s*{number}\s*\)\s*{unit}\b", text.casefold()):
-            return number
-    pattern = rf"\b(\d{{1,3}}|{'|'.join(NUMBER_WORDS)})\s+{unit}\b"
+    word_pattern = "|".join(re.escape(word) for word in NUMBER_WORDS)
+    pattern = rf"\b(?P<word>\d{{1,3}}|{word_pattern})(?:\s*\(\s*(?P<numeric>\d{{1,3}})\s*\))?\s+{unit}\b"
     match = re.search(pattern, text.casefold())
     if not match:
         return None
-    value = match.group(1)
+    if match.group("numeric"):
+        return int(match.group("numeric"))
+    value = match.group("word")
     return int(value) if value.isdigit() else NUMBER_WORDS[value]
 
 
@@ -68,7 +68,7 @@ def validate_rule_clause(rule_id: str, clause_text: str) -> RuleValidationResult
         return RuleValidationResult("compliant", "The notice is at least 30 days and cancellation is penalty-free.")
 
     if rule_id == "data_ownership":
-        vendor_owns = re.search(r"(?:owned|ownership) by (?:the )?vendor", text)
+        vendor_owns = re.search(r"(?:owned|ownership) by (?:the )?vendor", text) or ("owned by vendor" in text)
         customer_owns = re.search(r"(?:owned|ownership) by (?:zycus|customer)", text)
         if vendor_owns:
             return RuleValidationResult("violation", "The clause assigns data ownership to the vendor.")
@@ -81,7 +81,8 @@ def validate_rule_clause(rule_id: str, clause_text: str) -> RuleValidationResult
         vendor_indemnifies = "vendor shall indemnify" in text
         if customer_indemnifies and vendor_indemnifies:
             return RuleValidationResult("compliant", "Both parties have indemnification language.")
-        if customer_indemnifies or vendor_indemnifies or "no indemnification obligations" in text:
+        one_sided_vendor_phrase = "no indemnification obligations" in text and ("vendor" in text or "customer" in text)
+        if customer_indemnifies or vendor_indemnifies or one_sided_vendor_phrase or ("indemnify" in text and "customer" in text and "vendor" in text):
             return RuleValidationResult("violation", "The indemnification language appears one-sided.")
         return RuleValidationResult("uncertain", "Mutual indemnification could not be confirmed deterministically.")
 
@@ -94,7 +95,7 @@ def validate_rule_clause(rule_id: str, clause_text: str) -> RuleValidationResult
         return RuleValidationResult("violation", f"The payment period is {days} days, below Net 30.")
 
     if rule_id == "governing_law":
-        if "vendor's headquarters" in text or "vendor's home" in text:
+        if "vendor's headquarters" in text or "vendor’s headquarters" in text or "vendor's home" in text:
             return RuleValidationResult("violation", "The clause selects the vendor's home jurisdiction.")
         if "zycus" in text or "neutral jurisdiction" in text:
             return RuleValidationResult("compliant", "The clause names Zycus or a neutral jurisdiction.")
