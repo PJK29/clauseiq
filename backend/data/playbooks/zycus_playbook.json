@@ -1,0 +1,57 @@
+{
+  "id": "zycus_standard",
+  "name": "Zycus Standard Contract Playbook",
+  "version": "1.0",
+  "description": "Track B sample playbook rules for contract review.",
+  "rules": [
+    {
+      "id": "liability_cap",
+      "title": "Liability cap",
+      "requirement": "The liability cap must be at least the fees paid or payable over the preceding 12 months; a shorter cap is a deviation.",
+      "severity": "high",
+      "evaluation_guidance": "Compare the stated cap period with 12 months. Separately flag exclusions that make the cap one-sided or materially reduce the available remedy."
+    },
+    {
+      "id": "termination_for_convenience",
+      "title": "Termination for convenience notice",
+      "requirement": "Termination for convenience requires at least 30 days' written notice.",
+      "severity": "medium",
+      "evaluation_guidance": "Check the notice period and whether the right is available to both parties. Flag a period shorter than 30 days."
+    },
+    {
+      "id": "auto_renewal",
+      "title": "Auto-renewal and cancellation",
+      "requirement": "Auto-renewal requires at least 30 days' notice and penalty-free cancellation.",
+      "severity": "medium",
+      "evaluation_guidance": "Check the non-renewal notice window and any fee, penalty, or other restriction on cancellation."
+    },
+    {
+      "id": "data_ownership",
+      "title": "Data ownership and use",
+      "requirement": "Data ownership stays with Zycus or its customer.",
+      "severity": "critical",
+      "evaluation_guidance": "Flag transfer of ownership to the vendor and broad vendor rights to use customer data, insights, or derivative works."
+    },
+    {
+      "id": "indemnification",
+      "title": "Mutual indemnification",
+      "requirement": "Indemnification obligations must be mutual.",
+      "severity": "high",
+      "evaluation_guidance": "Check whether both parties provide indemnification obligations. Flag clauses that impose obligations on only one party."
+    },
+    {
+      "id": "payment_terms",
+      "title": "Payment terms",
+      "requirement": "Payment terms should be Net 30 or longer. Shorter terms require escalation.",
+      "severity": "medium",
+      "evaluation_guidance": "Flag payment due in fewer than 30 days and mark the finding for human escalation."
+    },
+    {
+      "id": "governing_law",
+      "title": "Governing law and jurisdiction",
+      "requirement": "Jurisdiction should be neutral or Zycus-favourable.",
+      "severity": "medium",
+      "evaluation_guidance": "Flag a counterparty-home jurisdiction where it is not neutral or Zycus-favourable. Do not assume a jurisdiction's favourability without an explicit playbook mapping."
+    }
+  ]
+}
