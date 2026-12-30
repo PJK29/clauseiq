@@ -4,6 +4,20 @@ backend/venv/
 __pycache__/
 *.py[cod]
 
+# Node.js dependencies and generated files
+node_modules/
+**/node_modules/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Documentation build/generated files
+docs/_build/
+docs/site/
+docs/dist/
+docs/build/
+*.generated.md
+
 # Local configuration and credentials
 .env
 .env.*
