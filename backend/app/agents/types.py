@@ -14,6 +14,7 @@ class FindingProposal(BaseModel):
     rationale: str
     redline_original_text: str
     proposed_text: str
+    confidence: float = Field(default=50, ge=0, le=100)
 
 
 class AnalystOutput(BaseModel):

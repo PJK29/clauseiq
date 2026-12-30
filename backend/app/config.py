@@ -21,3 +21,12 @@ def get_llm_settings() -> tuple[str, str]:
         raise LLMConfigurationError("Gemini API key is not configured in backend/.env.")
     model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     return model, api_key
+
+
+def get_groq_settings() -> tuple[str, str]:
+    """Return Groq model and key; a missing key leaves that agent unavailable."""
+    api_key = os.getenv("GROQ_API_KEY")
+    if not api_key:
+        raise LLMConfigurationError("Groq API key is not configured in backend/.env.")
+    model = os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b")
+    return model, api_key

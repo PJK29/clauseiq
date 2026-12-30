@@ -10,6 +10,7 @@ from .common import (
     AgentAssessment,
     ApiSchema,
     ClauseEvidence,
+    ConsensusMetrics,
     ConfidenceAssessment,
     ReviewStatus,
     Severity,
@@ -51,6 +52,7 @@ class Finding(ApiSchema):
     evidence: list[ClauseEvidence] = Field(default_factory=list)
     redline: Optional[Redline] = None
     confidence: ConfidenceAssessment
+    consensus: Optional[ConsensusMetrics] = None
     review_status: ReviewStatus = ReviewStatus.NOT_REVIEWED
     flags: list[str] = Field(default_factory=list, description="Examples: missing_evidence, agent_disagreement, unsupported_redline.")
 

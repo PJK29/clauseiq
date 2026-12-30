@@ -2,11 +2,12 @@
 
 from .analysis import AnalysisListResponse, AnalysisRequest, AnalysisResult, ClauseRuleMatch, ExtractedClause, Finding, Redline
 from .contracts import ContractListResponse, ContractRecord
-from .common import AgentAssessment, ClauseEvidence, ConfidenceAssessment, ConfidenceComponents, ConfidenceBand, ReviewStatus, Severity
+from .common import AgentAssessment, AgentFinding, ClauseEvidence, ConfidenceAssessment, ConfidenceComponents, ConfidenceBand, ConsensusMetrics, ReviewStatus, Severity
 from .review import ReviewRecord, ReviewRequest
 
 __all__ = [
     "AgentAssessment",
+    "AgentFinding",
     "AnalysisListResponse",
     "AnalysisRequest",
     "AnalysisResult",
@@ -17,6 +18,7 @@ __all__ = [
     "ConfidenceAssessment",
     "ConfidenceBand",
     "ConfidenceComponents",
+    "ConsensusMetrics",
     "ExtractedClause",
     "Finding",
     "Redline",

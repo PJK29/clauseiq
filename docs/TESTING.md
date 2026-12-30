@@ -6,6 +6,6 @@ From `backend/`, activate the project virtual environment and run:
 python -m pytest
 ```
 
-Tests cover confidence thresholds and overrides, the supplied Northwind contract's clause extraction and seven rule mappings, evidence anchoring, local JSON/CSV persistence, review decisions, upload endpoints, and a mocked analysis orchestration path. The test suite does not call Gemini.
+Tests cover confidence thresholds and overrides, Groq/Gemini consensus, the Hugging Face matcher with a fake encoder, deterministic validation of the planted Northwind deviations, evidence anchoring, local JSON/CSV persistence, review decisions, upload endpoints, and mocked orchestration. The test suite does not call Gemini or Groq and does not load or download the real Hugging Face model.
 
 To exercise the live model path, start the backend and submit the seeded sample through `/api/analyses`. That path uses the Gemini key from `backend/.env` and can incur provider usage.

@@ -1,0 +1,23 @@
+"""Groq contract analyst using the same structured response contract as Gemini."""
+
+from typing import Sequence
+
+from ..schemas import ClauseRuleMatch, ExtractedClause
+from ..services.llm import get_groq_chat_model
+from .analyst import analyze_playbook
+from .types import AnalystOutput
+
+
+def analyze_with_groq(
+    clauses: Sequence[ExtractedClause],
+    rule_matches: Sequence[ClauseRuleMatch],
+    playbook: dict,
+    *,
+    model=None,
+) -> AnalystOutput:
+    return analyze_playbook(
+        clauses,
+        rule_matches,
+        playbook,
+        model=model or get_groq_chat_model(),
+    )

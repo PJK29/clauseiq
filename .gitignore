@@ -33,3 +33,7 @@ backend/data/contracts/uploads/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Frontend generated files
+frontend/node_modules/
+frontend/dist/

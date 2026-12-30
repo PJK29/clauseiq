@@ -8,7 +8,7 @@ from uuid import UUID
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
-from ..config import LLMConfigurationError, get_llm_settings
+from ..config import LLMConfigurationError, get_groq_settings, get_llm_settings
 from ..pipeline.orchestrator import run_analysis
 from ..schemas import (
     AnalysisListResponse,
@@ -61,13 +61,18 @@ def create_analysis(request: AnalysisRequest) -> AnalysisResult:
     if contract_path is None:
         raise HTTPException(status_code=404, detail="Contract not found. Upload it before analysis.")
     try:
-        return run_analysis(
+        result = run_analysis(
             contract_id=request.contract_id,
             contract_path=contract_path,
             playbook_id=request.playbook_id,
             contract_name=contract_path.name,
             store=store,
         )
+        if result.status == "failed":
+            raise HTTPException(status_code=503, detail="No LLM provider is configured. Check Developer Diagnostics.")
+        return result
+    except HTTPException:
+        raise
     except LLMConfigurationError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
@@ -111,16 +116,25 @@ def review_finding(analysis_id: UUID, finding_id: UUID, request: ReviewRequest) 
 
 
 @router.get("/diagnostics", tags=["diagnostics"])
-def diagnostics() -> dict[str, str | bool]:
+def diagnostics() -> dict[str, str | bool | None]:
     try:
         model, _ = get_llm_settings()
-        provider_configured = True
+        gemini_configured = True
     except LLMConfigurationError:
         model = ""
-        provider_configured = False
+        gemini_configured = False
+    try:
+        groq_model, _ = get_groq_settings()
+        groq_configured = True
+    except LLMConfigurationError:
+        groq_model = None
+        groq_configured = False
     return {
-        "provider": "Google Gemini",
-        "model": model,
-        "provider_configured": provider_configured,
+        "gemini_model": model or None,
+        "gemini_configured": gemini_configured,
+        "groq_model": groq_model,
+        "groq_configured": groq_configured,
+        "huggingface_provider": "local semantic embedding matcher",
+        "huggingface_model": "sentence-transformers/all-MiniLM-L6-v2",
         "persistence": "local JSON and CSV",
     }

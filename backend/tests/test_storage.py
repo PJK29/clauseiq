@@ -20,7 +20,7 @@ def _analysis():
     confidence = ConfidenceAssessment(
         score=90,
         band=ConfidenceBand.HIGH,
-        components=ConfidenceComponents(evidence=100, playbook_match=90, reviewer_agreement=90, extraction_quality=80),
+        components=ConfidenceComponents(detection_agreement=100, evidence_agreement=90, rule_validation=90),
         human_review_required=True,
     )
     finding = Finding(

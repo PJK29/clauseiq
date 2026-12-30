@@ -4,7 +4,7 @@ AI contract review prototype built around a Zycus playbook, clause evidence, pro
 
 ## Backend
 
-The backend parses DOCX, PDF, TXT, and Markdown contracts. It maps clauses to the seven local playbook rules, asks Gemini for a deviation and redline assessment, asks an independent reviewer to check it, then stores JSON and CSV results under `backend/data/results/`.
+The backend parses DOCX, PDF, TXT, and Markdown contracts. It maps clauses to the seven local playbook rules, gets independent deviation and redline proposals from Gemini and Groq, compares them with a local Hugging Face semantic matcher, validates evidence and rules deterministically, then stores JSON and CSV results under `backend/data/results/`.
 
 ### Run locally on Windows
 
@@ -20,7 +20,7 @@ uvicorn app.main:app --reload
 
 The API is at `http://127.0.0.1:8000`; interactive API docs are at `http://127.0.0.1:8000/docs`.
 
-The backend reads `Gemini_API_Key` from `backend/.env` (or `GEMINI_API_KEY`) and defaults to `gemini-3.8-flash`. Keep the real key in `backend/.env`; `.env.example` documents the model setting without a key.
+The backend reads `Gemini_API_Key` (or `GEMINI_API_KEY`) and `GROQ_API_KEY` from `backend/.env`. Gemini defaults to `gemini-3.8-flash`; Groq defaults to `qwen/qwen3.8-27b`. The first semantic analysis may download `sentence-transformers/all-MiniLM-L6-v2` locally. Keep provider keys in `backend/.env`; `.env.example` contains names and model defaults only.
 
 ### Run backend tests
 
@@ -30,7 +30,19 @@ With the backend virtual environment active, from `backend/`:
 python -m pytest
 ```
 
-The test suite uses local fixtures and mocked agent responses; it does not call Gemini.
+The test suite uses local fixtures and mocked agent responses; it does not call Gemini or Groq and does not download the Hugging Face model.
+
+## Frontend
+
+The React + TypeScript Vite shell is in `frontend/`. Vite 8 needs Node.js 20.19+ or 22.12+.
+
+```powershell
+cd frontend
+npm i
+npm run dev
+```
+
+The frontend runs at `http://127.0.0.1:5173` and proxies `/api` requests to the backend at `http://127.0.0.1:8000`. Start the backend in a separate terminal first.
 
 ### Main endpoints
 
@@ -44,6 +56,6 @@ The test suite uses local fixtures and mocked agent responses; it does not call 
 | GET | `/api/analyses/{analysis_id}` | Read an analysis and agent assessments |
 | POST | `/api/analyses/{analysis_id}/findings/{finding_id}/review` | Approve, reject, or edit a proposed redline |
 | GET | `/api/history.csv`, `/api/reviews.csv` | Download history and reviewer decisions |
-| GET | `/api/diagnostics` | Check Gemini configuration without exposing the key |
+| GET | `/api/diagnostics` | Check provider configuration without exposing keys |
 
-Analysis confidence is a transparent heuristic, not a probability. All findings require human approval. Evidence and rule matching are deterministic; the independent reviewer can flag disagreement or unsupported redlines for escalation.
+Analysis confidence uses `0.4D + 0.3E + 0.3R`: detection agreement between Groq and Gemini, evidence agreement, and deterministic rule validation. Hugging Face semantic similarity is shown as retrieval evidence; it is not a legal vote. All findings require human approval.

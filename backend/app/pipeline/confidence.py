@@ -5,27 +5,24 @@ from ..schemas import ConfidenceAssessment, ConfidenceBand, ConfidenceComponents
 
 def calculate_confidence(
     *,
-    evidence: float,
-    playbook_match: float,
-    reviewer_agreement: float,
-    extraction_quality: float,
+    detection_agreement: float,
+    evidence_agreement: float,
+    rule_validation: float,
     missing_evidence: bool = False,
     agent_disagreement: bool = False,
     critical_deviation: bool = False,
     unsupported_redline: bool = False,
 ) -> ConfidenceAssessment:
-    """Score a finding on a 0–100 heuristic scale and preserve review overrides."""
+    """Score consensus as 0.4D + 0.3E + 0.3R, with review overrides."""
     components = ConfidenceComponents(
-        evidence=evidence,
-        playbook_match=playbook_match,
-        reviewer_agreement=reviewer_agreement,
-        extraction_quality=extraction_quality,
+        detection_agreement=detection_agreement,
+        evidence_agreement=evidence_agreement,
+        rule_validation=rule_validation,
     )
     score = round(
-        0.35 * components.evidence
-        + 0.25 * components.playbook_match
-        + 0.25 * components.reviewer_agreement
-        + 0.15 * components.extraction_quality,
+        0.4 * components.detection_agreement
+        + 0.3 * components.evidence_agreement
+        + 0.3 * components.rule_validation,
         2,
     )
 

@@ -7,15 +7,7 @@ from pathlib import Path
 from typing import Optional
 from uuid import UUID, uuid4, uuid5, NAMESPACE_URL
 
-from ..schemas import (
-    AnalysisResult,
-    ContractListResponse,
-    ContractRecord,
-    Finding,
-    ReviewRecord,
-    ReviewRequest,
-    ReviewStatus,
-)
+from ..schemas import AnalysisResult, ContractListResponse, ContractRecord, ReviewRecord, ReviewRequest, ReviewStatus
 
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]

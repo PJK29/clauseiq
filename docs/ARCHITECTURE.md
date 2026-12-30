@@ -6,14 +6,14 @@ The backend is a local FastAPI service. It accepts DOCX, PDF, TXT, and Markdown 
 
 1. `document_parser.py` extracts ordered paragraphs, table rows, and PDF page text.
 2. `clause_service.py` turns each section into an `ExtractedClause` with exact source evidence.
-3. `playbook_matcher.py` maps likely clause topics to rules with visible cue phrases. It identifies candidates; it does not decide compliance.
-4. The LangChain Gemini analyst checks the candidate clauses and returns deviations with redline proposals in a Pydantic output shape.
-5. `validator.py` checks evidence presence and verifies that a proposed redline's original text appears in cited contract text.
-6. The independent Gemini reviewer assesses evidence, rule fit, and redline support in a second call.
-7. `confidence.py` computes the weighted heuristic and applies human-review flags.
+3. `playbook_matcher.py` maps likely clause topics to rules with visible cue phrases.
+4. Gemini and Groq independently analyze the same clauses and complete playbook, returning one shared Pydantic schema with deviations, evidence, severity, self-assessment, and redlines.
+5. The local Hugging Face MiniLM model identifies semantically relevant clause/rule pairs. It is an embedding matcher, not a deviation-voting legal reviewer.
+6. `consensus.py` compares detections, evidence passages, severities, and redlines. `rule_validation.py` checks the seven rule conditions deterministically.
+7. `validator.py` verifies that a proposed redline's original text appears in cited contract text. `confidence.py` calculates `0.4D + 0.3E + 0.3R` and applies human-review overrides.
 8. `storage.py` saves analysis JSON and history/review CSV files under `backend/data/results/`.
 
-Clause extraction and cue matching are deterministic. The analyst and independent reviewer are model calls. Redline formatting and provenance checks are local code. The pipeline makes at most two model calls per analysis.
+Clause extraction, cue matching, semantic retrieval, rule checks, and provenance checks run locally. Gemini and Groq each make one independent analysis call. Hugging Face output is retained as a semantic signal; missing output is marked unavailable and is not treated as a negative vote.
 
 ## API surface
 
