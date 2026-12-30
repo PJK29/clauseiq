@@ -30,6 +30,12 @@ class ExtractedClause(ApiSchema):
     evidence: list[ClauseEvidence] = Field(default_factory=list)
 
 
+class ClauseRuleMatch(ApiSchema):
+    clause_id: UUID
+    rule_id: str = Field(..., min_length=1)
+    matched_terms: list[str] = Field(default_factory=list)
+
+
 class Redline(ApiSchema):
     original_text: str = Field(..., min_length=1)
     proposed_text: str = Field(..., min_length=1)
@@ -58,6 +64,7 @@ class AnalysisResult(ApiSchema):
     created_at: datetime
     completed_at: Optional[datetime] = None
     clauses: list[ExtractedClause] = Field(default_factory=list)
+    rule_matches: list[ClauseRuleMatch] = Field(default_factory=list)
     findings: list[Finding] = Field(default_factory=list)
     agents: list[AgentAssessment] = Field(default_factory=list)
     overall_confidence: Optional[ConfidenceAssessment] = None
