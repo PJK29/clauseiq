@@ -81,6 +81,7 @@ def _run_provider(
     playbook: dict,
     model,
 ) -> tuple[bool, str, str, AnalystOutput | None]:
+    model_name = ""
     try:
         if label == "Groq":
             model_name, _ = get_groq_settings()
@@ -90,9 +91,10 @@ def _run_provider(
         return True, model_name, "", output
     except LLMConfigurationError as exc:
         return False, "", str(exc), None
-    except Exception:
+    except Exception as exc:
         logger.exception("%s analysis provider failed", label)
-        return False, "", f"{label} provider did not return a usable analysis.", None
+        issue = f"{label} analysis failed with {type(exc).__name__}. Check the backend terminal for details."
+        return False, model_name, issue, None
 
 
 def run_analysis(

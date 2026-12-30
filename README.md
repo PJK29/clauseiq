@@ -1,63 +1,94 @@
 # ClauseIQ
-https://clauseiq-five.vercel.app/
 
+ClauseIQ reviews vendor contracts against a Zycus playbook. It highlights deviations, quotes the source clause, proposes replacement language, and keeps model disagreement visible for human review.
 
-AI contract review prototype built around a Zycus playbook, clause evidence, proposed redlines, confidence scoring, and human review.
+## What it does
 
-## Backend
+- Checks seven playbook areas: liability, termination, auto-renewal, data ownership, indemnification, payment, and governing law.
+- Runs independent Gemini and Groq contract reviews.
+- Uses a local MiniLM embedding model to find semantically relevant clauses. MiniLM is a retrieval signal, not a third legal opinion.
+- Validates findings with deterministic playbook checks and reports detection, evidence, and redline differences.
+- Lets reviewers approve, edit, or reject recommendations.
+- Saves analyses and review history locally under `backend/data/results`.
 
-The backend parses DOCX, PDF, TXT, and Markdown contracts. It maps clauses to the seven local playbook rules, gets independent deviation and redline proposals from Gemini and Groq, compares them with a local Hugging Face semantic matcher, validates evidence and rules deterministically, then stores JSON and CSV results under `backend/data/results/`.
+All findings require human review. Consensus scores are heuristics, not probabilities that a legal conclusion is correct.
 
-### Run locally on Windows
+## Requirements
 
-From the repository root in PowerShell:
+- Python 3.11 or later
+- Node.js and npm
+- Gemini and Groq API keys for both independent model reviews
+
+## Configure the backend
+
+From the repository root, create the virtual environment and install backend packages:
 
 ```powershell
 cd backend
-py -3 -m venv .venv
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+Copy-Item ..\.env.example .env
+```
+
+Add your provider settings to `backend/.env`:
+
+```dotenv
+GEMINI_API_KEY=your-gemini-key
+GEMINI_MODEL=gemini-3.8-flash
+GROQ_API_KEY=your-groq-key
+GROQ_MODEL=openai/gpt-oss-120b
+```
+
+Keep real API keys in `.env`; do not commit them.
+
+## Run the app
+
+Start the backend in one terminal:
+
+```powershell
+cd backend
+.\.venv\Scripts\Activate.ps1
 uvicorn app.main:app --reload
 ```
 
-The API is at `http://127.0.0.1:8000`; interactive API docs are at `http://127.0.0.1:8000/docs`.
+Start the frontend in another terminal:
 
-The backend reads `Gemini_API_Key` (or `GEMINI_API_KEY`) and `GROQ_API_KEY` from `backend/.env`. Gemini defaults to `gemini-3.8-flash`; Groq defaults to `qwen/qwen3.8-27b`. The first semantic analysis may download `sentence-transformers/all-MiniLM-L6-v2` locally. Keep provider keys in `backend/.env`; `.env.example` contains names and model defaults only.
+```powershell
+cd frontend
+npm install
+npm run dev
+```
 
-### Run backend tests
+Open the local URL printed by Vite. The API documentation is available at `http://127.0.0.1:8000/docs` while the backend is running.
 
-With the backend virtual environment active, from `backend/`:
+## Verify the backend
+
+From `backend/`, run the automated tests:
 
 ```powershell
 python -m pytest
 ```
 
-The test suite uses local fixtures and mocked agent responses; it does not call Gemini or Groq and does not download the Hugging Face model.
-
-## Frontend
-
-The React + TypeScript Vite shell is in `frontend/`. Vite 8 needs Node.js 20.19+ or 22.12+.
+For a live Northwind sample analysis, run:
 
 ```powershell
-cd frontend
-npm i
-npm run dev
+python scripts/evaluate_northwind.py
 ```
 
-The frontend runs at `http://127.0.0.1:5173` and proxies `/api` requests to the backend at `http://127.0.0.1:8000`. Start the backend in a separate terminal first.
+The evaluator calls Gemini and Groq and may incur provider usage. It also loads the local MiniLM model.
 
-### Main endpoints
+## Provider troubleshooting
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| GET | `/health` | API process status |
-| GET, POST | `/api/contracts` | List supplied sample and upload contracts |
-| GET | `/api/playbook` | Read the seven local playbook rules |
-| POST | `/api/analyses` | Analyze a stored contract by `contract_id` |
-| GET | `/api/analyses` | List saved analyses |
-| GET | `/api/analyses/{analysis_id}` | Read an analysis and agent assessments |
-| POST | `/api/analyses/{analysis_id}/findings/{finding_id}/review` | Approve, reject, or edit a proposed redline |
-| GET | `/api/history.csv`, `/api/reviews.csv` | Download history and reviewer decisions |
-| GET | `/api/diagnostics` | Check provider configuration without exposing keys |
+An analysis is saved even when a provider fails. The workspace warnings describe that saved run; they do not update retroactively after a configuration or code change. Start a new analysis to get new provider results.
 
-Analysis confidence uses `0.4D + 0.3E + 0.3R`: detection agreement between Groq and Gemini, evidence agreement, and deterministic rule validation. Hugging Face semantic similarity is shown as retrieval evidence; it is not a legal vote. All findings require human approval.
+When Groq fails, check the backend terminal for the provider exception. The diagnostics page confirms whether the key is configured, but a configured key does not guarantee that the selected model accepted the request.
+
+## Project layout
+
+```text
+backend/    FastAPI API, agents, analysis pipeline, rules, storage, and tests
+frontend/   React and TypeScript review workspace
+```
+
+ClauseIQ is a prototype for contract review support, not legal advice.
