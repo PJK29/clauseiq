@@ -14,7 +14,12 @@ app = FastAPI(
     version="0.1.0",
 )
 app.include_router(router)
-default_frontend_origins = "http://localhost:5173,http://127.0.0.1:5173,https://clauseiq-five.vercel.app"
+default_frontend_origins = ",".join((
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "https://clauseiq-five.vercel.app",
+    "https://clauseiq-ogevmhjj7-pjk-29-s-projects.vercel.app",
+))
 configured_frontend_origins = os.getenv("FRONTEND_ORIGINS", "").strip() or default_frontend_origins
 frontend_origins = [
     origin.strip().rstrip("/")

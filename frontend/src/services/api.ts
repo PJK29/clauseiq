@@ -11,6 +11,7 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '')
   .trim()
   .replace(/\/+$/, '')
   .replace(/\/api$/i, '')
+  .replace(/\.$/, '')
 
 function apiUrl(path: string): string {
   if (import.meta.env.PROD && !API_BASE_URL) {
