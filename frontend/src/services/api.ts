@@ -13,6 +13,9 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '')
   .replace(/\/api$/i, '')
 
 function apiUrl(path: string): string {
+  if (import.meta.env.PROD && !API_BASE_URL) {
+    throw new Error('VITE_API_BASE_URL is missing from the frontend deployment environment. Redeploy after setting it to the backend origin.')
+  }
   return `${API_BASE_URL}${path}`
 }
 
