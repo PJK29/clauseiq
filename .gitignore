@@ -12,6 +12,7 @@ __pycache__/
 # Generated analysis data
 backend/data/results/*
 !backend/data/results/.gitkeep
+backend/data/contracts/uploads/
 
 # Editor and operating system files
 .vscode/

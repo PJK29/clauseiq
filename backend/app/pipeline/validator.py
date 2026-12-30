@@ -46,7 +46,7 @@ def validate_finding(finding: Finding, *, agent_disagreement: bool = False) -> F
         flags.append("agent_disagreement")
         reasons.append("Agent assessments disagree on this finding.")
 
-    if finding.severity == Severity.CRITICAL:
+    if finding.severity == Severity.CRITICAL or finding.severity == Severity.CRITICAL.value:
         reasons.append("Critical deviations always require human review.")
 
     return FindingValidation(

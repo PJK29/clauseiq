@@ -7,9 +7,9 @@
     {
       "id": "liability_cap",
       "title": "Liability cap",
-      "requirement": "The liability cap must be at least the fees paid or payable over the preceding 12 months; a shorter cap is a deviation.",
+      "requirement": "The liability cap should use a 12-month fee period. Escalate a shorter period because it reduces the cap, and escalate a longer period because it exceeds the stated ceiling.",
       "severity": "high",
-      "evaluation_guidance": "Compare the stated cap period with 12 months. Separately flag exclusions that make the cap one-sided or materially reduce the available remedy."
+      "evaluation_guidance": "Compare the stated cap period with 12 months and flag either direction as a deviation. Separately flag exclusions that make the cap one-sided or materially reduce the available remedy."
     },
     {
       "id": "termination_for_convenience",
