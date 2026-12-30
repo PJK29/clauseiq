@@ -7,8 +7,17 @@ import type {
   Playbook,
 } from '../types'
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '')
+  .trim()
+  .replace(/\/+$/, '')
+  .replace(/\/api$/i, '')
+
+function apiUrl(path: string): string {
+  return `${API_BASE_URL}${path}`
+}
+
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, init)
+  const response = await fetch(apiUrl(url), init)
   if (!response.ok) {
     let message = `Request failed (${response.status})`
     try {
@@ -44,6 +53,6 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ decision, edited_redline: editedRedline }),
     }),
-  historyCsv: '/api/history.csv',
-  reviewsCsv: '/api/reviews.csv',
+  historyCsv: apiUrl('/api/history.csv'),
+  reviewsCsv: apiUrl('/api/reviews.csv'),
 }

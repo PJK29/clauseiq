@@ -1,94 +1,53 @@
 # ClauseIQ
 
-ClauseIQ reviews vendor contracts against a Zycus playbook. It highlights deviations, quotes the source clause, proposes replacement language, and keeps model disagreement visible for human review.
+### Understand every clause. Detect every deviation. Negotiate with confidence.
 
-## What it does
+**Your vendor wrote the contract to protect themselves. ClauseIQ helps you push back.**
 
-- Checks seven playbook areas: liability, termination, auto-renewal, data ownership, indemnification, payment, and governing law.
-- Runs independent Gemini and Groq contract reviews.
-- Uses a local MiniLM embedding model to find semantically relevant clauses. MiniLM is a retrieval signal, not a third legal opinion.
-- Validates findings with deterministic playbook checks and reports detection, evidence, and redline differences.
-- Lets reviewers approve, edit, or reject recommendations.
-- Saves analyses and review history locally under `backend/data/results`.
+Upload an agreement and get a focused review against the Zycus playbook: what's risky, why it matters and what to say instead.
 
-All findings require human review. Consensus scores are heuristics, not probabilities that a legal conclusion is correct.
+👉 **[Try ClauseIQ live](https://clauseiq-five.vercel.app/)**
 
-## Requirements
+## Why ClauseIQ?
 
-- Python 3.11 or later
-- Node.js and npm
-- Gemini and Groq API keys for both independent model reviews
+- **From problem to wording.** You get suggested replacement language, not just a red flag.
+- **See the proof.** Findings sit beside the contract text they're based on.
+- **Two AI opinions.** Gemini and GPT-OSS review your contract separately.
+- **Doubt stays visible.** Disagreements and weak evidence are flagged for you.
+- **You stay in charge.** Approve, edit or reject each recommendation.
 
-## Configure the backend
+## Features
 
-From the repository root, create the virtual environment and install backend packages:
+| Feature | What it does for you |
+|---|---|
+| **Playbook review** | Checks seven key areas: liability, termination, renewal, data, indemnity, payment and jurisdiction |
+| **Redline suggestions** | Shows what to remove and what to add |
+| **Risk severity** | Helps you tackle the serious issues first |
+| **Consensus score** | Shows how strongly the review signals agree |
+| **Agent Intelligence** | Puts both AI opinions side by side |
+| **Review history** | Keeps past analyses and exports them as CSV |
 
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-Copy-Item ..\.env.example .env
-```
+## Your first review
 
-Add your provider settings to `backend/.env`:
+1. Open the **[live app](https://clauseiq-five.vercel.app/)**. No sign-up needed.
+2. Click **Start a contract review**.
+3. Pick the **Northwind sample**, or upload your own contract (DOCX works best).
+4. Click **Run analysis**.
+5. Go through the findings and **approve, edit or reject** them.
+6. Open **Review History** to download your results.
 
-```dotenv
-GEMINI_API_KEY=your-gemini-key
-GEMINI_MODEL=gemini-3.8-flash
-GROQ_API_KEY=your-groq-key
-GROQ_MODEL=openai/gpt-oss-120b
-```
+## Under the hood
 
-Keep real API keys in `.env`; do not commit them.
+| Model | Its job |
+|---|---|
+| **Google Gemini** | First contract reviewer |
+| **GPT-OSS 120B** (via Groq) | Second contract reviewer |
+| **MiniLM** | Matches clauses to rules by meaning |
 
-## Run the app
+Built-in rule checks back up the models, so you aren't relying on AI opinion alone.
 
-Start the backend in one terminal:
+---
 
-```powershell
-cd backend
-.\.venv\Scripts\Activate.ps1
-uvicorn app.main:app --reload
-```
+**Ready to see what's hiding in your contract? [Start your review](https://clauseiq-five.vercel.app/)**
 
-Start the frontend in another terminal:
-
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-Open the local URL printed by Vite. The API documentation is available at `http://127.0.0.1:8000/docs` while the backend is running.
-
-## Verify the backend
-
-From `backend/`, run the automated tests:
-
-```powershell
-python -m pytest
-```
-
-For a live Northwind sample analysis, run:
-
-```powershell
-python scripts/evaluate_northwind.py
-```
-
-The evaluator calls Gemini and Groq and may incur provider usage. It also loads the local MiniLM model.
-
-## Provider troubleshooting
-
-An analysis is saved even when a provider fails. The workspace warnings describe that saved run; they do not update retroactively after a configuration or code change. Start a new analysis to get new provider results.
-
-When Groq fails, check the backend terminal for the provider exception. The diagnostics page confirms whether the key is configured, but a configured key does not guarantee that the selected model accepted the request.
-
-## Project layout
-
-```text
-backend/    FastAPI API, agents, analysis pipeline, rules, storage, and tests
-frontend/   React and TypeScript review workspace
-```
-
-ClauseIQ is a prototype for contract review support, not legal advice.
+<sub>ClauseIQ is a prototype that supports human review. It is not legal advice, and its scores are not a measure of legal accuracy.</sub>
